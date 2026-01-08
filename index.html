@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2c3e50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>إيقونة الإرشاد التربوي</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #c0392b;
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 80px;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        header h1 { color: white; font-size: 1.4rem; margin: 0; }
+
+        main { padding: 15px; max-width: 800px; margin: 0 auto; }
+
+        .stats-grid { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+        .stat-box { background: white; flex: 1; padding: 15px; border-radius: var(--border-radius); text-align: center; box-shadow: var(--shadow); border-bottom: 4px solid var(--accent-color); }
+        .stat-number { font-size: 1.5rem; font-weight: bold; color: var(--primary-color); display: block; }
+        .stat-label { font-size: 0.8rem; color: #7f8c8d; }
+
+        .card { background: var(--card-bg); border-radius: var(--border-radius); padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow); }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .dash-btn { background: white; padding: 20px; border-radius: var(--border-radius); text-align: center; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .dash-btn:active { transform: scale(0.98); }
+        .dash-icon { font-size: 2rem; margin-bottom: 10px; color: var(--accent-color); }
+        .dash-label { font-weight: bold; font-size: 0.9rem; color: var(--primary-color); }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 500; font-size: 0.9rem; }
+        input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+            width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; font-size: 1rem; background: #fff;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent-color); outline: none; }
+
+        .btn { background-color: var(--accent-color); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-size: 1rem; width: 100%; display: inline-block; transition: background 0.3s; }
+        .btn:hover { background-color: #2980b9; }
+        .btn-success { background-color: var(--success-color); }
+        .btn-warning { background-color: var(--warning-color); color: #fff; }
+        .btn-danger { background-color: var(--danger-color); }
+        .btn-outline { background-color: transparent; border: 2px solid var(--accent-color); color: var(--accent-color); }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; width: auto; margin-left: 5px; }
+
+        .record-list { list-style: none; padding: 0; }
+        .record-item { background: #fff; border-bottom: 1px solid #eee; padding: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .record-content { flex: 1; min-width: 200px; margin-bottom: 10px; cursor: pointer; }
+        .record-actions { display: flex; gap: 5px; width: 100%; justify-content: flex-end; }
+        .record-item h4 { margin: 0 0 5px 0; font-size: 1rem; }
+        .record-item p { margin: 0; font-size: 0.85rem; color: #666; }
+
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); padding-top: 20px; }
+        .modal-content { background-color: #fefefe; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 95%; border-radius: var(--border-radius); max-height: 90vh; overflow-y: auto; }
+        .close-modal { color: #aaa; float: left; font-size: 28px; font-weight: bold; cursor: pointer; }
+
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 1000; border-top: 1px solid #eee; }
+        .nav-item { text-align: center; font-size: 0.75rem; color: #95a5a6; cursor: pointer; flex: 1; }
+        .nav-item.active { color: var(--accent-color); font-weight: bold; }
+        .nav-icon { font-size: 1.4rem; display: block; margin-bottom: 2px; }
+
+        .section { display: none; animation: fadeIn 0.3s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .tip-card { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; text-align: center; }
+        .img-preview { width: 100px; height: 100px; object-fit: cover; border-radius: 50%; background: #eee; margin-top: 10px; display: none; border: 2px solid var(--accent-color); }
+        .img-preview.show { display: block; }
+        .small-thumb { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; margin-left: 10px; vertical-align: middle; }
+
+        #file-viewer-content { width: 100%; height: 80vh; border: none; display: block; margin: 0 auto; }
+        .file-img-preview { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+        #toast { visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 50px; padding: 16px; position: fixed; z-index: 2000; left: 50%; bottom: 80px; transform: translateX(-50%); opacity: 0; transition: opacity 0.3s, bottom 0.3s; }
+        #toast.show { visibility: visible; opacity: 1; bottom: 90px; }
+
+        .form-sub-header { margin-top: 15px; border-bottom: 1px solid #eee; padding-bottom: 5px; color: var(--primary-color); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>إيقونة الإرشاد التربوي</h1>
+</header>
+
+<main id="app-content">
+    <!-- 1. الرئيسية -->
+    <section id="home" class="section active">
+        <div class="card tip-card">
+            <h3>💡 نصيحة اليوم</h3>
+            <p id="daily-tip" class="tip-text">اضغط للتحديث</p>
+            <button class="btn" style="background: rgba(255,255,255,0.3);" onclick="newTip()">نصيحة جديدة</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box"><span class="stat-number" id="stat-cases">0</span><span class="stat-label">الحالات</span></div>
+            <div class="stat-box"><span class="stat-number" id="stat-students">0</span><span class="stat-label">الطلبة</span></div>
+            <div class="stat-box"><span class="stat-number" id="stat-plans">0</span><span class="stat-label">الخطط</span></div>
+        </div>
+
+        <h3>أقسام التطبيق</h3>
+        <div class="dashboard-grid">
+            <div class="dash-btn" onclick="navTo('cases')"><span class="dash-icon">📂</span><span class="dash-label">سجل الحالات</span></div>
+            <div class="dash-btn" onclick="navTo('students')"><span class="dash-icon">🎓</span><span class="dash-label">شؤون الطلبة</span></div>
+            <div class="dash-btn" onclick="navTo('planning')"><span class="dash-icon">📅</span><span class="dash-label">الخطط والجدول</span></div>
+            <div class="dash-btn" onclick="navTo('reports')"><span class="dash-icon">📝</span><span class="dash-label">التقارير</span></div>
+        </div>
+    </section>
+
+    <!-- 2. الحالات -->
+    <section id="cases" class="section">
+        <h2>سجلات الحالات والإرشاد</h2>
+        <div class="dashboard-grid">
+            <div class="dash-btn" onclick="openForm('case-register')"><span class="dash-icon">➕</span><span class="dash-label">سجل حالة جديدة</span></div>
+            <div class="dash-btn" onclick="openForm('case-key')"><span class="dash-icon">➕</span><span class="dash-label">مفتاح حالة</span></div>
+            <div class="dash-btn" onclick="openForm('guidance-session')"><span class="dash-icon">➕</span><span class="dash-label">جلسة إرشادية</span></div>
+        </div>
+        <br><h3>سجلات محفوظة</h3>
+        <ul id="cases-list" class="record-list"></ul>
+    </section>
+
+    <!-- 3. الطلبة -->
+    <section id="students" class="section">
+        <h2>سجلات الطلبة</h2>
+        <div class="dashboard-grid">
+            <div class="dash-btn" onclick="openForm('gifted')"><span class="dash-icon">🌟</span><span class="dash-label">متفوق</span></div>
+            <div class="dash-btn" onclick="openForm('delayed')"><span class="dash-icon">⏳</span><span class="dash-label">متأخر</span></div>
+            <div class="dash-btn" onclick="openForm('absent')"><span class="dash-icon">🚫</span><span class="dash-label">غائب</span></div>
+            <div class="dash-btn" onclick="openForm('health')"><span class="dash-icon">🏥</span><span class="dash-label">حالة صحية</span></div>
+            <div class="dash-btn" onclick="openForm('orphan')"><span class="dash-icon">🛡️</span><span class="dash-label">فاقدي الوالدين</span></div>
+        </div>
+        <ul id="students-list" class="record-list"></ul>
+    </section>
+
+    <!-- 4. الخطط -->
+    <section id="planning" class="section">
+        <h2>التخطيط والمتابعة</h2>
+        <div class="dashboard-grid">
+            <div class="dash-btn" onclick="openForm('annual-plan')"><span class="dash-icon">📆</span><span class="dash-label">خطة سنوية</span></div>
+            <div class="dash-btn" onclick="openForm('daily-plan')"><span class="dash-icon">📝</span><span class="dash-label">خطة يومية</span></div>
+            <div class="dash-btn" onclick="openForm('daily-activity')"><span class="dash-icon">⚡</span><span class="dash-label">نشاط يومي</span></div>
+        </div>
+        <ul id="plans-list" class="record-list"></ul>
+    </section>
+
+    <!-- 5. التقارير -->
+    <section id="reports" class="section">
+        <h2>سجل الفعاليات والتقارير</h2>
+        <div class="card">
+            <div class="form-group">
+                <label>1. التقرير الفصلي</label>
+                <input type="file" id="report1-file">
+                <small style="color:red">* يفضل عدم تجاوز حجم الملف 2 ميجابايت</small>
+                <button class="btn btn-sm btn-outline" style="margin-top:5px" onclick="saveFileReport('report1')">حفظ الملف</button>
+            </div>
+            <hr style="border: 0; border-top: 1px solid #eee;">
+            <div class="form-group">
+                <label>2. البحث السنوي</label>
+                <input type="file" id="report2-file">
+                <small style="color:red">* يفضل عدم تجاوز حجم الملف 2 ميجابايت</small>
+                <button class="btn btn-sm btn-outline" style="margin-top:5px" onclick="saveFileReport('report2')">حفظ الملف</button>
+            </div>
+            <hr style="border: 0; border-top: 1px solid #eee;">
+            <div class="form-group">
+                <label>3. تقارير أخرى</label>
+                <input type="file" id="report3-file">
+                <small style="color:red">* يفضل عدم تجاوز حجم الملف 2 ميجابايت</small>
+                <button class="btn btn-sm btn-outline" style="margin-top:5px" onclick="saveFileReport('report3')">حفظ الملف</button>
+            </div>
+        </div>
+        <h3>الملفات المحفوظة</h3>
+        <ul id="reports-list" class="record-list"></ul>
+    </section>
+
+    <!-- 6. الإعدادات -->
+    <section id="settings" class="section">
+        <h2>الإعدادات</h2>
+        <div class="card">
+            <h3>حول التطبيق</h3>
+            <p>يعمل بدون انترنت.</p>
+            <p>يتم حفظ البيانات على الجهاز فقط.</p>
+            <button class="btn btn-danger" onclick="clearAllData()">⚠️ حذف جميع البيانات</button>
+        </div>
+    </section>
+</main>
+
+<!-- Universal Modal -->
+<div id="form-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h2 id="modal-title">عنوان النموذج</h2>
+        <form id="dynamic-form">
+            <input type="hidden" id="record_id" name="record_id">
+            <div id="form-fields"></div>
+            <br>
+            <button type="submit" class="btn btn-success" id="save-btn">حفظ البيانات</button>
+            <button type="button" class="btn btn-outline" style="margin-top:10px" onclick="closeModal()">إلغاء</button>
+        </form>
+    </div>
+</div>
+
+<!-- File Viewer Modal -->
+<div id="file-modal" class="modal">
+    <div class="modal-content" style="height: 90vh; display: flex; flex-direction: column;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0">عرض الملف</h3>
+            <span class="close-modal" style="font-size:40px; margin-left:20px" onclick="document.getElementById('file-modal').style.display='none'">&times;</span>
+        </div>
+        <div id="file-container" style="flex:1; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#f0f0f0; margin-top:10px; border-radius:8px;">
+            <!-- Content injected here -->
+        </div>
+        <br>
+        <button class="btn btn-success" onclick="document.getElementById('file-modal').style.display='none'">إغلاق</button>
+    </div>
+</div>
+
+<div id="toast">تم الحفظ بنجاح</div>
+
+<nav class="bottom-nav">
+    <div class="nav-item active" onclick="navTo('home', this)"><span class="nav-icon">🏠</span>الرئيسية</div>
+    <div class="nav-item" onclick="navTo('cases', this)"><span class="nav-icon">📂</span>الحالات</div>
+    <div class="nav-item" onclick="navTo('students', this)"><span class="nav-icon">🎓</span>الطلبة</div>
+    <div class="nav-item" onclick="navTo('planning', this)"><span class="nav-icon">📅</span>الخطط</div>
+    <div class="nav-item" onclick="navTo('settings', this)"><span class="nav-icon">⚙️</span>الإعدادات</div>
+</nav>
+
+<script>
+    // متغير عام لتخزين نوع النموذج الحالي
+    window.currentFormId = '';
+
+    const DB_PREFIX = 'GuidanceApp_Final_';
+    
+    function saveData(key, data) {
+        try {
+            localStorage.setItem(DB_PREFIX + key, JSON.stringify(data));
+            updateDashboard();
+        } catch (e) {
+            alert('تنبيه: ذاكرة المتصفح ممتلئة. حاول حذف بعض الملفات أو الصور الكبيرة.');
+            console.error(e);
+        }
+    }
+    
+    function loadData(key) {
+        const data = localStorage.getItem(DB_PREFIX + key);
+        return data ? JSON.parse(data) : [];
+    }
+
+    function updateDashboard() {
+        document.getElementById('stat-cases').textContent = loadData('cases').length;
+        document.getElementById('stat-students').textContent = loadData('students').length;
+        document.getElementById('stat-plans').textContent = loadData('plans').length;
+    }
+
+    function navTo(sectionId, navElement = null) {
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.getElementById(sectionId).classList.add('active');
+        if (navElement) { document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active')); navElement.classList.add('active'); }
+        if(sectionId === 'cases') renderList('cases', 'cases-list');
+        if(sectionId === 'students') renderList('students', 'students-list');
+        if(sectionId === 'planning') renderList('plans', 'plans-list');
+        if(sectionId === 'reports') renderReports();
+        if(sectionId === 'home') updateDashboard();
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById("toast"); toast.textContent = msg; toast.className = "show";
+        setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+    }
+
+    const tips = ["الاستماع الجيد للمشكلة هو نصف الحل.", "الصبر مفتاح الفلاح.", "ركز على نقاط القوة.", "عامل الطلاب كما تحب أن يعامل أبناؤك."];
+    function newTip() { document.getElementById('daily-tip').textContent = tips[Math.floor(Math.random() * tips.length)]; }
+
+    // --- Detailed Forms Configuration ---
+    const formsConfig = {
+        'case-register': {
+            title: 'سجل الحالة',
+            fields: [
+                { label: 'أولاً: سجل الحالة', type: 'header' },
+                { label: '1- معلومات عن الهوية', type: 'header' },
+                { name: 'student_code', label: 'أ - رمز الطالب:', type: 'text' },
+                { name: 'dob', label: 'ب - تاريخ الولادة:', type: 'date' },
+                { name: 'guardian_code', label: 'ت - رمز ولي الأمر:', type: 'text' },
+                { name: 'job', label: 'ث - المهنة:', type: 'text' },
+                { name: 'family_size', label: 'ج - عدد افراد الأسرة:', type: 'number' },
+                { name: 'siblings_count', label: 'ح - عدد الاخوة:', type: 'number' },
+                { name: 'birth_order', label: 'خ - ترتيب بين أخوته:', type: 'number' },
+                { name: 'living_with', label: 'د - يعيش الطالب مع:', type: 'select', options: ['الوالدين', 'الوالد', 'الوالدة', 'أخرى'] },
+                { label: '2- تاريخ تسجيل الحالة', type: 'header' },
+                { name: 'reg_date', label: 'أ - مصدر الحالة:', type: 'select', options: ['ذاتية', 'الأسرة', 'المدير', 'المعلم المدرس', 'المرشد', 'أخرون'] },
+                { name: 'case_date', label: 'تاريخ التسجيل:', type: 'date' },
+                { label: '3- نوع الحالة', type: 'header' },
+                { name: 'case_type', label: 'نوع الحالة:', type: 'select', options: ['أ - نفسية', 'ت - تربوية', 'ب - سوء تكيف اجتماعية', 'و - سوء تكيف داخل الأسرة', 'ج - صحية', 'ز - مادية (اقتصادية)'] },
+                { label: '4- تاريخ مراجعة الطالب للمرشد', type: 'header' },
+                { name: 'visit1', label: 'أ - المرة الأولى:', type: 'date' },
+                { name: 'visit2', label: 'ب - المرة الثانية:', type: 'date' },
+                { name: 'visit3', label: 'ج - المرة الثالثة:', type: 'date' },
+                { name: 'visit4', label: 'د - المرة الرابعة:', type: 'date' },
+                { label: '5- الحالة', type: 'header' },
+                { name: 'case1_date', label: 'أ - تاريخ الحالة الأولى:', type: 'date' },
+                { name: 'case_brief', label: 'ب - موجز عنها:', type: 'textarea' },
+                { label: '6- البرنامج العلاجي المقترح', type: 'header' },
+                { name: 'goal', label: 'أ - الهدف:', type: 'text' },
+                { name: 'procedures', label: 'ب - الإجراءات الإرشادية:', type: 'textarea' },
+                { label: '7- ملاحظات المرشد', type: 'header' },
+                { name: 'follow_notes', label: 'أ - الملاحظات المتابعة:', type: 'textarea' },
+                { name: 'follow_date', label: 'ب - اليوم والتاريخ:', type: 'date' },
+                { label: '8- تاريخ انتهاء الحالة', type: 'header' },
+                { name: 'end_date', label: 'أ - تاريخ انتهاء الحالة في:', type: 'date' },
+                { name: 'sessions_count', label: 'ب - عدد الجلسات التي استغرقتها الحالة:', type: 'number' }
+            ]
+        },
+        'case-key': {
+            title: 'ثانياً: سجل مفتاح الحالة',
+            fields: [
+                { name: 'code', label: '1- الرمز:', type: 'text' },
+                { name: 'name', label: '2- اسم الطالب:', type: 'text' },
+                { name: 'class', label: '3- الصف والشعبة:', type: 'text' },
+                { name: 'type', label: '4- نوع الحالة:', type: 'text' },
+                { name: 'date', label: '5- تاريخ المراجعة:', type: 'date' },
+                { name: 'notes', label: '6- الملاحظات:', type: 'textarea' }
+            ]
+        },
+        'guidance-session': {
+            title: 'ثامناً: سجل الإرشاد الفردي والجمعي',
+            fields: [
+                { name: 'title', label: '1- عنوان الجلسة الإرشادية:', type: 'text' },
+                { name: 'general_goal', label: '2- الهدف العام:', type: 'text' },
+                { name: 'specific_goals', label: '3- الأهداف الخاصة:', type: 'textarea' },
+                { name: 'strategies', label: '4- الأنشطة والاستراتيجيات الإرشادية:', type: 'textarea' },
+                { name: 'beneficiaries', label: '5- المستفيد من الجلسة الإرشادية:', type: 'text' },
+                { name: 'date', label: '6- تاريخ الجلسة:', type: 'date' },
+                { name: 'evaluation', label: '7- التقويم والمتابعة:', type: 'textarea' }
+            ]
+        },
+        'annual-plan': {
+            title: 'تاسعاً: سجل الخطة السنوية',
+            fields: [
+                { name: 'sep', label: '1- شهر أيلول:', type: 'textarea' },
+                { name: 'oct', label: '2- شهر تشرين الأول:', type: 'textarea' },
+                { name: 'nov', label: '3- شهر تشرين الثاني:', type: 'textarea' },
+                { name: 'dec', label: '4- شهر كانون الأول:', type: 'textarea' },
+                { name: 'jan', label: '5- شهر كانون الثاني:', type: 'textarea' },
+                { name: 'feb', label: '6- شهر شباط:', type: 'textarea' },
+                { name: 'mar', label: '7- شهر آذار:', type: 'textarea' },
+                { name: 'apr', label: '8- شهر نيسان:', type: 'textarea' },
+                { name: 'may', label: '9- شهر أيار:', type: 'textarea' },
+                { name: 'attachment', label: '10- إضافة خطة (اسم الملف):', type: 'text' }
+            ]
+        },
+        'daily-plan': {
+            title: 'عاشراً: الخطة اليومية',
+            fields: [
+                { name: 'day', label: '1- اليوم:', type: 'text' },
+                { name: 'date', label: '2- التاريخ (يوم وشهر وسنة):', type: 'date' },
+                { name: 'activity', label: '3- النشاط:', type: 'text' },
+                { name: 'goal', label: '4- الهدف:', type: 'text' },
+                { name: 'procedures', label: '5- الإجراءات:', type: 'textarea' },
+                { name: 'time', label: '6- الوقت:', type: 'time' },
+                { name: 'executor', label: '7- المسؤول عن التنفيذ:', type: 'text' }
+            ]
+        },
+        'daily-activity': {
+            title: 'احدى عشر: سجل النشاط اليومي',
+            fields: [
+                { name: 'day', label: '1- اليوم:', type: 'text' },
+                { name: 'date', label: '2- التاريخ:', type: 'date' },
+                { name: 'activity', label: '3- النشاط:', type: 'text' },
+                { name: 'procedures', label: '4- الإجراءات:', type: 'textarea' },
+                { name: 'time', label: '5- الوقت:', type: 'time' },
+                { name: 'executor', label: '6- المسؤول عن التنفيذ:', type: 'text' }
+            ]
+        },
+        'gifted': {
+            title: 'ثالثاً: سجل المتفوقين والموهوبين',
+            fields: [
+                { name: 'name', label: '1- اسم الطالب:', type: 'text' },
+                { name: 'photo', label: '2- صورة الطالب (الكاميرا/رفع):', type: 'image' },
+                { name: 'class', label: '3- الصف والشعبة:', type: 'text' },
+                { name: 'address', label: '4- العنوان:', type: 'text' },
+                { name: 'talent_type', label: '5- نوع التفوق او الموهبة:', type: 'text' },
+                { name: 'services', label: '6- الخدمات التي قدمها المرشد التربوي:', type: 'textarea' },
+                { name: 'career', label: '7- التوجيه المهني المناسب:', type: 'text' },
+                { name: 'problems', label: '8- المشكلات التي يعاني منها الطالب:', type: 'text' },
+                { name: 'behavior', label: '9- السلوك التوافقي للطالب مع اقرانه:', type: 'text' },
+                { name: 'procedures', label: '10- الإجراءات:', type: 'textarea' },
+                { name: 'evaluation', label: '11- التقويم والمتابعة:', type: 'textarea' }
+            ]
+        },
+        'delayed': {
+            title: 'رابعاً: سجل الطلبة المتأخرين دراسياً',
+            fields: [
+                { name: 'name', label: '1- اسم الطالب:', type: 'text' },
+                { name: 'class', label: '2- الصف والشعبة:', type: 'text' },
+                { name: 'delay_type', label: '3- نوع التأخر:', type: 'text' },
+                { name: 'reason', label: '4- سبب التأخر:', type: 'text' },
+                { name: 'procedures', label: '5- الإجراءات:', type: 'textarea' },
+                { name: 'evaluation', label: '6- التقويم والمتابعة:', type: 'textarea' }
+            ]
+        },
+        'absent': {
+            title: 'خامساً: سجل الطلبة الغائبين',
+            fields: [
+                { name: 'name', label: '1- اسم الطالب:', type: 'text' },
+                { name: 'class', label: '2- الصف والشعبة:', type: 'text' },
+                { name: 'absence_type', label: '3- نوع الغياب:', type: 'select', options: ['هروب', 'تأخر عن الدوام', 'غياب بعذر', 'غياب بدون عذر'] },
+                { name: 'reason', label: '4- سبب الغياب:', type: 'text' },
+                { name: 'procedures', label: '5- الإجراءات:', type: 'textarea' },
+                { name: 'evaluation', label: '6- التقويم والمتابعة:', type: 'textarea' }
+            ]
+        },
+        'health': {
+            title: 'سادساً: سجل الحالة الصحية',
+            fields: [
+                { name: 'name', label: '1- اسم الطالب:', type: 'text' },
+                { name: 'photo', label: '2- صورة الطالب (الكاميرا/رفع):', type: 'image' },
+                { name: 'class', label: '3- الصف والشعبة:', type: 'text' },
+                { name: 'address', label: '4- عنوانه:', type: 'text' },
+                { name: 'phone', label: '5- الهاتف:', type: 'tel' },
+                { name: 'disease', label: '6- نوع المرض:', type: 'text' },
+                { name: 'impact', label: '7- مدى تطور المرض وتأثيره على الطالب:', type: 'textarea' },
+                { name: 'procedures', label: '8- الإجراءات:', type: 'textarea' },
+                { name: 'evaluation', label: '9- التقويم والمتابعة:', type: 'textarea' }
+            ]
+        },
+        'orphan': {
+            title: 'سابعاً: سجل فاقدي احد الوالدين او كليهما',
+            fields: [
+                { name: 'name', label: '1- اسم الطالب:', type: 'text' },
+                { name: 'photo', label: '2- صورة الطالب (الكاميرا/رفع):', type: 'image' },
+                { name: 'class', label: '3- الصف والشعبة:', type: 'text' },
+                { name: 'address', label: '4- العنوان:', type: 'text' },
+                { name: 'loss_type', label: '5- نوع الفقدان:', type: 'select', options: ['طلاق', 'وفاة', 'هجر', 'استشهاد', 'أخرى'] },
+                { name: 'living_with', label: '6- الطالب يعيش مع:', type: 'text' },
+                { name: 'guardian', label: '7- ولي امر الطالب:', type: 'text' },
+                { name: 'level_before', label: '8- مستوى الطالب العلمي قبل الفقدان:', type: 'text' },
+                { name: 'level_after', label: '9- مستوى الطالب العلمي بعد الفقدان:', type: 'text' },
+                { name: 'behavior', label: '10- سلوك الطالب ومواظبته:', type: 'text' },
+                { name: 'procedures', label: '11- الإجراءات:', type: 'textarea' },
+                { name: 'evaluation', label: '12- التقويم والمتابعة:', type: 'textarea' }
+            ]
+        }
+    };
+
+    function openForm(formId, recordData = null) {
+        // تخزين نوع النموذج في متغير عام لضمان وصوله للدالة
+        window.currentFormId = formId;
+
+        const config = formsConfig[formId];
+        if (!config) return;
+        document.getElementById('modal-title').textContent = config.title;
+        const fieldsContainer = document.getElementById('form-fields'); fieldsContainer.innerHTML = '';
+        const hiddenId = document.getElementById('record_id'); hiddenId.value = recordData ? recordData.id : '';
+        const saveBtn = document.getElementById('save-btn'); 
+        
+        if (recordData) {
+            saveBtn.textContent = 'تحديث البيانات';
+            saveBtn.className = 'btn btn-warning';
+        } else {
+            saveBtn.textContent = 'حفظ البيانات';
+            saveBtn.className = 'btn btn-success';
+        }
+
+        config.fields.forEach(field => {
+            const wrapper = document.createElement('div'); wrapper.className = 'form-group';
+            if (field.type === 'header') { wrapper.innerHTML = `<div class="form-sub-header">${field.label}</div>`; }
+            else {
+                const label = document.createElement('label'); label.textContent = field.label; wrapper.appendChild(label);
+                let input; const existingValue = recordData ? recordData[field.name] : '';
+                if (field.type === 'select') {
+                    input = document.createElement('select'); input.name = field.name;
+                    field.options.forEach(opt => {
+                        const option = document.createElement('option'); option.value = opt; option.textContent = opt;
+                        if (existingValue === opt) option.selected = true; input.appendChild(option);
+                    });
+                } else if (field.type === 'textarea') {
+                    input = document.createElement('textarea'); input.name = field.name; input.rows = 3; input.value = existingValue || '';
+                } else if (field.type === 'image') {
+                    input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*'; input.capture = 'environment';
+                    if (existingValue) {
+                        const img = document.createElement('img'); img.src = existingValue; img.className = 'img-preview show'; wrapper.appendChild(img); input.dataset.base64 = existingValue;
+                    }
+                    input.onchange = function(e) {
+                        const file = e.target.files[0]; if(file) {
+                            const reader = new FileReader(); reader.onload = function(evt) {
+                                input.dataset.base64 = evt.target.result;
+                                const img = wrapper.querySelector('.img-preview') || document.createElement('img'); img.src = evt.target.result; img.className = 'img-preview show';
+                                if (!wrapper.contains(img)) wrapper.appendChild(img);
+                            }; reader.readAsDataURL(file);
+                        }
+                    };
+                } else {
+                    input = document.createElement('input'); input.type = field.type; input.name = field.name; input.value = existingValue || '';
+                }
+                wrapper.appendChild(input);
+            }
+            fieldsContainer.appendChild(wrapper);
+        });
+        document.getElementById('form-modal').style.display = 'block';
+    }
+
+    function closeModal() { document.getElementById('form-modal').style.display = 'none'; }
+
+    function handleFormSubmit(event) {
+        event.preventDefault(); // منع إعادة تحميل الصفحة
+
+        // الحصول على نوع النموذج من المتغير العام مباشرة
+        const formId = window.currentFormId;
+
+        if (!formId || !formsConfig[formId]) {
+            alert('حدث خطأ في التعرف على النموذج. الرجاء المحاولة مرة أخرى.');
+            console.error('Form ID missing:', formId);
+            return;
+        }
+
+        // الحصول على كائن النموذج مباشرة بالمعرف (ID) لتجنب مشاكل event.target
+        const formElement = document.getElementById('dynamic-form');
+        const recordIdInput = document.getElementById('record_id').value;
+        
+        // استخدام FormData على عنصر النموذج مباشرة
+        const formData = new FormData(formElement);
+        
+        let record = { formType: formId };
+        const config = formsConfig[formId];
+
+        // بناء كائن البيانات
+        config.fields.forEach(field => {
+            if (field.type === 'header') return;
+            const element = formElement.elements[field.name];
+            
+            // التحقق من وجود العنصر قبل محاولة قراءته
+            if (element) {
+                if (field.type === 'image') { 
+                    record[field.name] = element.dataset.base64 || null; 
+                } else { 
+                    record[field.name] = element.value; 
+                }
+            }
+        });
+
+        let storageKey = 'cases';
+        if (['gifted', 'delayed', 'absent', 'health', 'orphan'].includes(formId)) storageKey = 'students';
+        if (['annual-plan', 'daily-plan', 'daily-activity'].includes(formId)) storageKey = 'plans';
+
+        let data = loadData(storageKey);
+
+        if (recordIdInput) {
+            // تحديث
+            const index = data.findIndex(item => item.id == recordIdInput);
+            if (index !== -1) {
+                record.id = Number(recordIdInput); record.date = data[index].date; data[index] = record; showToast('تم تحديث السجل بنجاح');
+            }
+        } else {
+            // إضافة
+            record.id = Date.now(); record.date = new Date().toLocaleDateString('en-GB'); data.unshift(record); showToast('تم إضافة السجل بنجاح');
+        }
+        saveData(storageKey, data); closeModal(); formElement.reset(); renderList(storageKey, storageKey + '-list');
+    }
+
+    // إضافة EventListener للنموذج للتأكد من تنفيذ دالة الحفظ بشكل صحيح
+    document.getElementById('dynamic-form').addEventListener('submit', handleFormSubmit);
+
+    function renderList(storageKey, listElementId) {
+        const data = loadData(storageKey); const listEl = document.getElementById(listElementId); listEl.innerHTML = '';
+        if (data.length === 0) { listEl.innerHTML = '<li class="record-item" style="justify-content:center; color:#999">لا توجد بيانات</li>'; return; }
+        data.forEach(item => {
+            const li = document.createElement('li'); li.className = 'record-item';
+            const title = item.name || item.title || item.day || 'سجل بدون عنوان';
+            const subTitle = item.date || item.class || item.student_code || '';
+            let imgHtml = ''; if (item.photo) imgHtml = `<img src="${item.photo}" class="small-thumb">`;
+            
+            li.innerHTML = `
+                <div class="record-content" onclick="editRecord('${storageKey}', ${item.id})">
+                    ${imgHtml}
+                    <div style="display:inline-block; vertical-align:middle"><h4 style="margin:0">${title}</h4><p style="margin:0">${subTitle}</p></div>
+                </div>
+                <div class="record-actions">
+                    <button class="btn btn-sm btn-warning" onclick="editRecord('${storageKey}', ${item.id})">تعديل</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteItem('${storageKey}', ${item.id})">حذف</button>
+                </div>
+            `;
+            listEl.appendChild(li);
+        });
+    }
+
+    function editRecord(storageKey, id) {
+        const data = loadData(storageKey);
+        const record = data.find(r => r.id == id);
+        if (record && record.formType) {
+            openForm(record.formType, record);
+        }
+    }
+
+    function deleteItem(key, id) {
+        if(confirm('هل أنت متأكد من الحذف؟')) {
+            let data = loadData(key); data = data.filter(item => item.id !== id); saveData(key, data); renderList(key, key + '-list'); showToast('تم الحذف');
+        }
+    }
+
+    // --- Reports & File Handling ---
+    function saveFileReport(reportId) {
+        const input = document.getElementById(reportId + '-file');
+        if (input.files.length > 0) {
+            const file = input.files[0];
+            if (file.size > 2 * 1024 * 1024) {
+                alert('الملف كبير جداً (أكثر من 2 ميجابايت).'); return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Content = e.target.result;
+                const reports = loadData('reports');
+                reports.push({ 
+                    id: Date.now(), 
+                    name: file.name, 
+                    type: reportId,
+                    content: base64Content 
+                });
+                saveData('reports', reports); 
+                showToast('تم حفظ الملف'); 
+                renderReports(); 
+                input.value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function viewReport(id) {
+        const reports = loadData('reports');
+        const report = reports.find(r => r.id == id);
+        if (!report) return;
+        const modal = document.getElementById('file-modal'); const container = document.getElementById('file-container'); container.innerHTML = '';
+        const isImage = report.name.match(/\.(jpeg|jpg|gif|png)$/) != null;
+        if (isImage) {
+            const img = document.createElement('img'); img.src = report.content; img.className = 'file-img-preview'; container.appendChild(img);
+        } else {
+            const iframe = document.createElement('iframe'); iframe.id = 'file-viewer-content'; iframe.src = report.content; container.appendChild(iframe);
+        }
+        modal.style.display = 'block';
+    }
+
+    function renderReports() {
+        const data = loadData('reports'); const listEl = document.getElementById('reports-list'); listEl.innerHTML = '';
+        if(data.length === 0) listEl.innerHTML = '<li class="record-item" style="justify-content:center">لا توجد مرفقات</li>';
+        data.forEach(item => {
+            const li = document.createElement('li'); li.className = 'record-item';
+            const typeLabel = item.type === 'report1' ? 'تقرير فصلي' : item.type === 'report2' ? 'بحث سنوي' : 'أخرى';
+            li.innerHTML = `
+                <div class="record-content"><h4>📄 ${item.name}</h4><p>${typeLabel}</p></div>
+                <div class="record-actions">
+                    <button class="btn btn-sm btn-success" onclick="viewReport(${item.id})">عرض</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteItem('reports', ${item.id})">حذف</button>
+                </div>
+            `;
+            listEl.appendChild(li);
+        });
+    }
+
+    function clearAllData() {
+        if(confirm('تحذير: سيتم حذف جميع البيانات نهائياً!')) { localStorage.clear(); showToast('تم إعادة الضبط'); setTimeout(() => location.reload(), 1000); }
+    }
+
+    window.onload = function() { newTip(); updateDashboard(); }
+    window.onclick = function(event) { 
+        if (event.target == document.getElementById('form-modal')) closeModal();
+        if (event.target == document.getElementById('file-modal')) document.getElementById('file-modal').style.display = 'none';
+    }
+</script>
+</body>
+</html>
